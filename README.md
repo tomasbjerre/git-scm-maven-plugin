@@ -80,6 +80,11 @@ other defaults:
               <remote>origin</remote>
               <!-- Value of the <tag> element. -->
               <tag>HEAD</tag>
+              <!-- "ssh" (default) or "https". Format to use for <connection> and
+                   <developerConnection>. Always enforced, regardless of whether the Git
+                   remote itself is configured with an SSH or HTTPS URL. The browsable <url>
+                   is always HTTPS, since an SSH URL cannot be opened in a browser. -->
+              <format>ssh</format>
               <!-- "cli" (default, shells out to the git binary) or "jgit", see below. -->
               <provider>cli</provider>
               <!-- Overrides the auto-detected values below, instead of deriving them from
@@ -129,18 +134,27 @@ Git remote the repository is configured to push to.
 
 ## Supported Git remote URL formats ##
 
-The Git remote URL is translated into the three usual `<scm>` elements, following the convention
-used by GitHub, GitLab, Bitbucket and most self-hosted Git servers:
+The Git remote URL, in any of the formats below, is translated into the three usual `<scm>`
+elements, following the convention used by GitHub, GitLab, Bitbucket and most self-hosted Git
+servers. The `<format>` configuration (`ssh` by default) decides what `<connection>` and
+`<developerConnection>` look like, **regardless of which format the remote itself is in**:
 
-| Remote URL                                            | `<connection>`                                     | `<developerConnection>`                        | `<url>`                                |
-| ------------------------------------------------------ | --------------------------------------------------- | ----------------------------------------------- | ---------------------------------------- |
-| `https://github.com/org/repo.git`                      | `scm:git:https://github.com/org/repo.git`           | `scm:git:git@github.com:org/repo.git`           | `https://github.com/org/repo`            |
-| `git@github.com:org/repo.git`                          | `scm:git:https://github.com/org/repo.git`           | `scm:git:git@github.com:org/repo.git`           | `https://github.com/org/repo`            |
-| `ssh://git@github.com/org/repo.git`                    | `scm:git:https://github.com/org/repo.git`           | `scm:git:git@github.com:org/repo.git`           | `https://github.com/org/repo`            |
+| Remote URL                              | `<format>` | `<connection>` and `<developerConnection>`          | `<url>`                       |
+| ---------------------------------------- | ---------- | ---------------------------------------------------- | ------------------------------ |
+| `https://github.com/org/repo.git`        | `ssh`      | `scm:git:git@github.com:org/repo.git`                 | `https://github.com/org/repo`  |
+| `git@github.com:org/repo.git`            | `ssh`      | `scm:git:git@github.com:org/repo.git`                 | `https://github.com/org/repo`  |
+| `ssh://git@github.com/org/repo.git`      | `ssh`      | `scm:git:git@github.com:org/repo.git`                 | `https://github.com/org/repo`  |
+| `https://github.com/org/repo.git`        | `https`    | `scm:git:https://github.com/org/repo.git`             | `https://github.com/org/repo`  |
+| `git@github.com:org/repo.git`            | `https`    | `scm:git:https://github.com/org/repo.git`             | `https://github.com/org/repo`  |
 
-An unrecognized URL format is used verbatim for every element, rather than guessing wrong. The
-`<connection>`, `<developerConnection>` and `<url>` values can also be overridden individually, see
-the `<configuration>` example above.
+So, for example, a repository that was cloned over HTTPS still ends up with an SSH
+`<connection>`/`<developerConnection>` by default, since `<format>` defaults to `ssh`. The
+browsable `<url>` is always HTTPS, since an SSH URL cannot be opened in a browser.
+
+An unrecognized remote URL format is used verbatim for every element, rather than guessing wrong
+(and `<format>` cannot be applied to it, since the host/path cannot be reliably extracted). The
+`<connection>`, `<developerConnection>` and `<url>` values can also be overridden individually,
+see the `<configuration>` example above.
 
 ## Using JGit instead of the `git` command ##
 

@@ -5,11 +5,15 @@ import java.util.regex.Pattern;
 
 /**
  * Turns a Git remote URL, in any of the common formats, into the values of a Maven {@code <scm>}
- * section: an HTTPS based {@code connection}, an SSH based {@code developerConnection} and a
- * browsable HTTPS {@code url}. This mirrors the convention used by GitHub, GitLab, Bitbucket and
- * most self-hosted Git servers.
+ * section: {@code connection} and {@code developerConnection} in the requested {@link #SSH} or
+ * {@link #HTTPS} format, and a browsable HTTPS {@code url}. This mirrors the convention used by
+ * GitHub, GitLab, Bitbucket and most self-hosted Git servers, and is applied regardless of which
+ * format the Git remote itself happens to use.
  */
 final class GitRemoteUrlTranslator {
+
+  static final String SSH = "ssh";
+  static final String HTTPS = "https";
 
   // https://host/path(.git), http://host/path(.git), ssh://[user@]host[:port]/path(.git),
   // git://host/path(.git)
@@ -21,7 +25,11 @@ final class GitRemoteUrlTranslator {
 
   private GitRemoteUrlTranslator() {}
 
-  static ScmValues fromRemoteUrl(final String rawUrl, final String tag) {
+  static boolean isValidFormat(final String format) {
+    return SSH.equalsIgnoreCase(format) || HTTPS.equalsIgnoreCase(format);
+  }
+
+  static ScmValues fromRemoteUrl(final String rawUrl, final String tag, final String format) {
     final String trimmed = rawUrl.trim();
 
     final Matcher schemeMatcher = SCHEME_URL.matcher(trimmed);
@@ -36,15 +44,18 @@ final class GitRemoteUrlTranslator {
       host = scpMatcher.group(1);
       path = stripDotGit(stripSlashes(scpMatcher.group(2)));
     } else {
-      // Unrecognized format: use it verbatim for every field, rather than guessing wrong.
+      // Unrecognized format: use it verbatim for every field, rather than guessing wrong. The
+      // requested format cannot be applied, since the host/path cannot be reliably extracted.
       return new ScmValues("scm:git:" + trimmed, "scm:git:" + trimmed, tag, stripDotGit(trimmed));
     }
 
-    final String httpsUrl = "https://" + host + "/" + path + ".git";
-    final String sshUrl = "git@" + host + ":" + path + ".git";
     final String browsableUrl = "https://" + host + "/" + path;
+    final String connectionUrl =
+        HTTPS.equalsIgnoreCase(format)
+            ? "https://" + host + "/" + path + ".git"
+            : "git@" + host + ":" + path + ".git";
 
-    return new ScmValues("scm:git:" + httpsUrl, "scm:git:" + sshUrl, tag, browsableUrl);
+    return new ScmValues("scm:git:" + connectionUrl, "scm:git:" + connectionUrl, tag, browsableUrl);
   }
 
   private static String stripDotGit(final String path) {

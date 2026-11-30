@@ -69,6 +69,15 @@ public class CheckMojo extends AbstractMojo {
   private String tag;
 
   /**
+   * Format to use for {@code <connection>} and {@code <developerConnection>}: {@code ssh} (the
+   * default) or {@code https}. Always applied, regardless of whether the Git remote itself is
+   * configured with an SSH or HTTPS URL. The browsable {@code <url>} is always HTTPS, since an SSH
+   * URL cannot be opened in a browser.
+   */
+  @Parameter(property = "git-scm.format", defaultValue = "ssh")
+  private String format;
+
+  /**
    * Which implementation to use for talking to Git: {@code cli} (default, shells out to the {@code
    * git} binary on the PATH) or {@code jgit} (uses JGit, which must be added as an extra {@code
    * <dependency>} of this plugin in the consuming pom.xml; see the README).
@@ -177,7 +186,13 @@ public class CheckMojo extends AbstractMojo {
       return;
     }
 
-    ScmValues expected = GitRemoteUrlTranslator.fromRemoteUrl(remoteUrl.get(), this.tag);
+    if (!GitRemoteUrlTranslator.isValidFormat(this.format)) {
+      throw new MojoExecutionException(
+          "Unknown git-scm.format '" + this.format + "', expected 'ssh' or 'https'.");
+    }
+
+    ScmValues expected =
+        GitRemoteUrlTranslator.fromRemoteUrl(remoteUrl.get(), this.tag, this.format);
     if (this.connectionOverride != null) {
       expected = expected.withConnection(this.connectionOverride);
     }
