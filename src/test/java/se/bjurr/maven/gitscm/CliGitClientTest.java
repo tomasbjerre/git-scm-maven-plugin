@@ -14,6 +14,11 @@ class CliGitClientTest {
   private final CliGitClient client = new CliGitClient();
 
   @Test
+  void isAvailableWhenGitIsOnThePath(@TempDir final Path tempDir) throws Exception {
+    assertThat(this.client.isAvailable(tempDir.toFile())).isTrue();
+  }
+
+  @Test
   void findsNoRepositoryInAPlainDirectory(@TempDir final Path tempDir) throws Exception {
     assertThat(this.client.isGitRepository(tempDir.toFile())).isFalse();
   }

@@ -16,6 +16,23 @@ public class CliGitClient implements GitClient {
   private static final int TIMEOUT_SECONDS = 10;
 
   @Override
+  public boolean isAvailable(final File directory) {
+    try {
+      final Process process = new ProcessBuilder("git", "--version").directory(directory).start();
+      this.readAll(process.getInputStream());
+      this.readAll(process.getErrorStream());
+      process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+      return true;
+    } catch (final IOException e) {
+      // The 'git' binary itself could not be started, e.g. it is not on the PATH.
+      return false;
+    } catch (final InterruptedException e) {
+      Thread.currentThread().interrupt();
+      return true;
+    }
+  }
+
+  @Override
   public boolean isGitRepository(final File directory) throws GitClientException {
     final GitResult result = this.runGit(directory, "rev-parse", "--is-inside-work-tree");
     return result.exitCode == 0 && result.stdout.trim().equals("true");

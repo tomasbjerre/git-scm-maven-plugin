@@ -9,6 +9,15 @@ import java.util.Optional;
  */
 public interface GitClient {
 
+  /**
+   * Returns {@code true} if this client is usable at all, e.g. the {@code git} binary is present on
+   * the PATH. Implementations that do not depend on an external binary can always return {@code
+   * true}.
+   */
+  default boolean isAvailable(final File directory) throws GitClientException {
+    return true;
+  }
+
   /** Returns {@code true} if {@code directory}, or one of its parents, is a Git repository. */
   boolean isGitRepository(File directory) throws GitClientException;
 

@@ -61,11 +61,21 @@ other defaults:
               <goal>check</goal>
             </goals>
             <configuration>
-              <!-- Fails the build, with a clear error, instead of fixing pom.xml.
+              <!-- Fails the build, with a clear error, instead of fixing pom.xml when the
+                   <scm> section is present but does not match git.
                    Default is false: pom.xml is fixed and the build continues. -->
               <failOnMismatch>false</failOnMismatch>
+              <!-- Fails the build when pom.xml has no <scm> section at all.
+                   Default is false: such a pom.xml is left untouched and ignored, rather than
+                   having a new <scm> section created in it. Add an empty <scm></scm> to opt a
+                   pom.xml into being filled in automatically. -->
+              <failOnMissingScmTag>false</failOnMissingScmTag>
               <!-- Skips this plugin entirely. -->
               <skip>false</skip>
+              <!-- Skips this plugin if the git CLI is not available on the PATH, instead of
+                   failing the build. Only relevant for provider=cli (the default).
+                   Default is true. -->
+              <skipIfNoGitCli>true</skipIfNoGitCli>
               <!-- Name of the Git remote to read the repository URL from. -->
               <remote>origin</remote>
               <!-- Value of the <tag> element. -->

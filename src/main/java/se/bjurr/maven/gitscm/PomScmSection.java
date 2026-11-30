@@ -27,6 +27,11 @@ final class PomScmSection {
 
   private PomScmSection() {}
 
+  /** Returns {@code true} if the pom.xml text has a top-level {@code <scm>} element at all. */
+  static boolean exists(final String pomXml) {
+    return SCM_BLOCK.matcher(pomXml).find();
+  }
+
   static ScmValues read(final String pomXml) {
     final Matcher matcher = SCM_BLOCK.matcher(pomXml);
     if (!matcher.find()) {

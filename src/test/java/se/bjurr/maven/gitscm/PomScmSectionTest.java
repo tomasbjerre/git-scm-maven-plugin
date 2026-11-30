@@ -33,6 +33,44 @@ class PomScmSectionTest {
   }
 
   @Test
+  void existsIsFalseWhenNoScmSection() {
+    final String pom =
+        """
+        <project>
+          <artifactId>x</artifactId>
+        </project>
+        """;
+
+    assertThat(PomScmSection.exists(pom)).isFalse();
+  }
+
+  @Test
+  void existsIsTrueForAnEmptyScmSection() {
+    final String pom =
+        """
+        <project>
+          <scm></scm>
+        </project>
+        """;
+
+    assertThat(PomScmSection.exists(pom)).isTrue();
+  }
+
+  @Test
+  void existsIsTrueWhenScmSectionIsPresent() {
+    final String pom =
+        """
+        <project>
+          <scm>
+            <url>https://github.com/a/b</url>
+          </scm>
+        </project>
+        """;
+
+    assertThat(PomScmSection.exists(pom)).isTrue();
+  }
+
+  @Test
   void readReturnsNullFieldsWhenNoScmSectionExists() {
     final String pom =
         """
