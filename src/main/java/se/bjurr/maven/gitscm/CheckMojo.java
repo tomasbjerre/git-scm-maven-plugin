@@ -52,13 +52,14 @@ public class CheckMojo extends AbstractMojo {
   private boolean failOnMismatch;
 
   /**
-   * When {@code true}, a pom.xml with no {@code <scm>} element at all fails the build. Defaults to
-   * {@code false}: such a pom.xml is left untouched and ignored, rather than having a new {@code
-   * <scm>} section created in it. Note that this is independent of {@code failOnMismatch}, which
-   * only applies once a {@code <scm>} element already exists.
+   * When {@code true} (the default) and the pom.xml has no {@code <scm>} element at all, this
+   * plugin is skipped instead of failing the build, leaving the pom.xml untouched rather than
+   * having a new {@code <scm>} section created in it. Set to {@code false} to instead fail the
+   * build when no {@code <scm>} element is found. Note that this is independent of {@code
+   * failOnMismatch}, which only applies once a {@code <scm>} element already exists.
    */
-  @Parameter(property = "git-scm.failOnMissingScmTag", defaultValue = "false")
-  private boolean failOnMissingScmTag;
+  @Parameter(property = "git-scm.skipIfNoScmTag", defaultValue = "true")
+  private boolean skipIfNoScmTag;
 
   /** Name of the Git remote to read the repository URL from. */
   @Parameter(property = "git-scm.remote", defaultValue = "origin")
@@ -111,21 +112,21 @@ public class CheckMojo extends AbstractMojo {
     final String pomXml = this.readFile(pomFile);
 
     if (!PomScmSection.exists(pomXml)) {
-      if (this.failOnMissingScmTag) {
-        throw new MojoFailureException(
-            "No <scm> section found in "
-                + pomFile.getName()
-                + ". Add one (even an empty <scm></scm>) to let this plugin fill it in, or remove"
-                + " <failOnMissingScmTag>true</failOnMissingScmTag> (or set"
-                + " -Dgit-scm.failOnMissingScmTag=false, the default) to ignore pom.xml files"
-                + " without a <scm> section.");
+      if (this.skipIfNoScmTag) {
+        this.getLog()
+            .debug(
+                "No <scm> section found in "
+                    + pomFile.getName()
+                    + ", skipping git-scm-maven-plugin (git-scm.skipIfNoScmTag=true).");
+        return;
       }
-      this.getLog()
-          .debug(
-              "No <scm> section found in "
-                  + pomFile.getName()
-                  + ", ignoring (git-scm.failOnMissingScmTag=false).");
-      return;
+      throw new MojoFailureException(
+          "No <scm> section found in "
+              + pomFile.getName()
+              + ". Add one (even an empty <scm></scm>) to let this plugin fill it in, or remove"
+              + " <skipIfNoScmTag>false</skipIfNoScmTag> (or set"
+              + " -Dgit-scm.skipIfNoScmTag=true, the default) to ignore pom.xml files without a"
+              + " <scm> section.");
     }
 
     final File basedir = this.project.getBasedir();

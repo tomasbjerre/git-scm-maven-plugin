@@ -65,11 +65,11 @@ other defaults:
                    <scm> section is present but does not match git.
                    Default is false: pom.xml is fixed and the build continues. -->
               <failOnMismatch>false</failOnMismatch>
-              <!-- Fails the build when pom.xml has no <scm> section at all.
-                   Default is false: such a pom.xml is left untouched and ignored, rather than
-                   having a new <scm> section created in it. Add an empty <scm></scm> to opt a
-                   pom.xml into being filled in automatically. -->
-              <failOnMissingScmTag>false</failOnMissingScmTag>
+              <!-- Skips this plugin when pom.xml has no <scm> section at all, instead of failing
+                   the build. Default is true: such a pom.xml is left untouched and ignored,
+                   rather than having a new <scm> section created in it. Add an empty <scm></scm>
+                   to opt a pom.xml into being filled in automatically. -->
+              <skipIfNoScmTag>true</skipIfNoScmTag>
               <!-- Skips this plugin entirely. -->
               <skip>false</skip>
               <!-- Skips this plugin if the git CLI is not available on the PATH, instead of
