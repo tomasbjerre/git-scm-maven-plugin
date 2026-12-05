@@ -4,7 +4,7 @@
   <parent>
     <groupId>se.bjurr.maven</groupId>
     <artifactId>bjurr-maven-plugin-parent</artifactId>
-    <version>1.2.4</version>
+    <version>1.4.0</version>
   </parent>
   <groupId>se.bjurr.maven</groupId>
   <artifactId>git-scm-maven-plugin</artifactId>
